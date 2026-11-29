@@ -1,0 +1,61 @@
+name: Publish FrameGauge 0.9.11 Beta
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-0.9.11-beta.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: framegauge-release-0.9.11-beta
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 0ab7b81a64444a62d1cebfb79d604401164fef78
+          persist-credentials: false
+      - name: Package validated addon and verify contents
+        run: |
+          python3 tools/package_candidate.py --out "$RUNNER_TEMP/framegauge-dist"
+          python3 - "$RUNNER_TEMP/framegauge-dist/FrameGauge_0.9.11_addon.zip" <<'PY'
+          import hashlib, sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              assert z.testzip() is None
+              manifest = ''.join(f'{hashlib.sha256(z.read(n)).hexdigest()}  {n}\n' for n in sorted(z.namelist()))
+              assert hashlib.sha256(manifest.encode()).hexdigest() == 'b7937c5852b0a4dd3197a3b1c9e97ebdd9423bf978216c511c37bc1d0f03ef13', 'Release package differs from locally verified addon'
+          PY
+      - name: Publish prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=v0.9.11-beta
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite it."
+            gh release view "$tag" --repo "$GITHUB_REPOSITORY"
+            exit 0
+          fi
+          cat > "$RUNNER_TEMP/release-notes.md" <<'EOF'
+          ## FrameGauge 0.9.11 Beta
+
+          Free, open-source performance monitoring and benchmarking for Godot.
+
+          - Redesigned HUD and editor interface with customizable size, opacity, position and metrics.
+          - Experimental opt-in Windows hardware monitoring using a background worker.
+          - Benchmark recording, session history, comparison and interactive analysis.
+          - CSV, JSON and HTML reports.
+          - Optimized HUD updates and defensive report parsing.
+          - Retains the original `addons/pft_benchmark` directory for upgrades from 0.8.0.
+
+          Tested on Godot 4.7.2; Windows and Linux CI passed. Hardware counters remain experimental. Remove the alternative `addons/framegauge` directory before installing if you tested versions 0.9.2–0.9.10. Disable the plugin before replacing files.
+
+          Install the addon ZIP in your project root, then enable FrameGauge Free in Project Settings > Plugins.
+
+          MIT license. Developed by PFT Studio.
+          EOF
+          gh release create "$tag" "$RUNNER_TEMP/framegauge-dist/FrameGauge_0.9.11_addon.zip" --repo "$GITHUB_REPOSITORY" --target 0ab7b81a64444a62d1cebfb79d604401164fef78 --title "FrameGauge 0.9.11 Beta" --prerelease --notes-file "$RUNNER_TEMP/release-notes.md"
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json url,isPrerelease,assets

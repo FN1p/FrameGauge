@@ -1,0 +1,6 @@
+[plugin]
+name="QA Harness"
+description="Temporary test"
+author="QA"
+version="1"
+script="audit.gd"

@@ -1,0 +1,49 @@
+@tool
+extends EditorPlugin
+var fails := 0
+func check(ok: bool, msg: String):
+ print("PASS: " + msg if ok else "FAIL: " + msg)
+ if not ok: fails += 1
+func _enter_tree():
+ call_deferred("run")
+func run():
+ var tree := get_tree()
+ await tree.create_timer(0.5).timeout
+ var uid := ResourceUID.text_to_id(FileAccess.get_file_as_string("res://addons/pft_benchmark/runtime.gd.uid").strip_edges())
+ for i in range(100):
+  if not EditorInterface.get_resource_filesystem().is_scanning() and ResourceUID.has_id(uid): break
+  await tree.create_timer(0.1).timeout
+ if not ResourceUID.has_id(uid):
+  push_error("QA: resource indexing did not complete")
+  tree.quit(1)
+  return
+ EditorInterface.set_plugin_enabled("pft_benchmark", true)
+ await tree.process_frame
+ await tree.process_frame
+ check(EditorInterface.is_plugin_enabled("pft_benchmark"), "plugin enabled in clean project")
+ var path := str(ProjectSettings.get_setting("autoload/PFTBenchmark", "")).trim_prefix("*")
+ if path.begins_with("uid://"): path = ResourceUID.get_id_path(ResourceUID.text_to_id(path))
+ check(path == "res://addons/pft_benchmark/runtime.gd", "autoload installed and resolved")
+ var dock: Node = null
+ for node in EditorInterface.get_base_control().find_children("FrameGauge", "VBoxContainer", true, false):
+  if node.has_method("receive_sample"): dock = node; break
+ check(is_instance_valid(dock), "editor dock created")
+ if is_instance_valid(dock):
+  var fields: Dictionary = dock.get("_fields")
+  check(fields.has("windows_host_counters") and fields.has("metric_process_ram"), "new dock fields")
+  dock.call("_select_preset", 2)
+  check((fields["mode"] as OptionButton).selected == 2, "dock full preset")
+  (fields["scale"] as HSlider).value = 0.75
+  dock.call("_apply")
+  check(is_equal_approx(float(ProjectSettings.get_setting("pft_benchmark/scale", 0)), 0.75), "dock applies project settings")
+  dock.call("receive_sample", 1, {"fps":"123"})
+  check((dock.get("_live") as Label).text.contains("123"), "dock live sample display (injected fixture)")
+ EditorInterface.set_plugin_enabled("pft_benchmark", false)
+ await tree.process_frame
+ check(not ProjectSettings.has_setting("autoload/PFTBenchmark"), "disable removes owned autoload")
+ EditorInterface.set_plugin_enabled("pft_benchmark", true)
+ await tree.process_frame
+ check(ProjectSettings.has_setting("autoload/PFTBenchmark"), "re-enable restores autoload")
+ ProjectSettings.save()
+ print("Clean editor lifecycle failures: ", fails)
+ tree.quit(fails)

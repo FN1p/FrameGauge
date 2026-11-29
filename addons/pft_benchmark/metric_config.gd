@@ -4,7 +4,7 @@ extends RefCounted
 const PREFIX := "pft_benchmark/"
 const GROUPS := {
 	"FRAME STATISTICS": ["fps", "frame", "average", "low", "graph"],
-	"MEMORY & HARDWARE": ["memory", "vram", "host_ram", "host_cpu", "host_gpu"],
+	"MEMORY & HARDWARE": ["memory", "vram", "host_ram", "host_cpu", "host_gpu", "process_ram"],
 	"RENDERING": ["calls", "primitives", "nodes", "objects"],
 	"TIMING": ["process_time", "physics_time", "cpu_render", "gpu_render"],
 	"ADVANCED": ["range", "spikes", "active", "pairs", "self_cost", "hardware"],
@@ -19,7 +19,8 @@ const METRICS := {
 	"vram": ["Video memory", "show_memory", 1],
 	"host_ram": ["Host free / total RAM", "show_system", 1],
 	"host_cpu": ["Host CPU busy", "show_system", 1],
-	"host_gpu": ["DRM GPU busy", "show_system", 1],
+	"host_gpu": ["Host GPU busiest engine", "show_system", 1],
+	"process_ram": ["Process resident RAM", "show_system", 2],
 	"calls": ["Draw calls", "show_render", 1],
 	"primitives": ["Render primitives", "show_render", 1],
 	"nodes": ["Nodes", "show_render", 1],

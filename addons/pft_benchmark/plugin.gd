@@ -17,11 +17,11 @@ const SETTINGS := {
 	"compact": false,
 	"mode": 1,
 	"accent_color": Color("81d6b4"),
-	"language": 0,
 	"graph_frames": 120,
 	"show_graph": true,
 	"graph_mode": 0,
 	"show_system": true,
+	"windows_host_counters": false,
 	"editor_telemetry": false,
 	"show_memory": true,
 	"show_render": true,
@@ -40,6 +40,9 @@ const SETTINGS := {
 
 func _enter_tree() -> void:
 	var changed := false
+	if ProjectSettings.has_setting(PREFIX + "language"):
+		ProjectSettings.set_setting(PREFIX + "language", null)
+		changed = true
 	var settings := SETTINGS.duplicate()
 	settings["settings_key"] = int(ProjectSettings.get_setting(PREFIX + "toggle_key", KEY_F9))
 	for id in FGMetrics.METRICS:
@@ -59,7 +62,7 @@ func _enter_tree() -> void:
 	ProjectSettings.add_property_info({"name": PREFIX + "refresh_hz", "type": TYPE_FLOAT, "hint": PROPERTY_HINT_RANGE, "hint_string": "1.0,10.0,0.5"})
 	ProjectSettings.add_property_info({"name": PREFIX + "sample_count", "type": TYPE_INT, "hint": PROPERTY_HINT_RANGE, "hint_string": "120,1200,60"})
 	ProjectSettings.add_property_info({"name": PREFIX + "mode", "type": TYPE_INT, "hint": PROPERTY_HINT_ENUM, "hint_string": "Minimal,Standard,Full,Custom"})
-	ProjectSettings.add_property_info({"name": PREFIX + "language", "type": TYPE_INT, "hint": PROPERTY_HINT_ENUM, "hint_string": "English,Русский"})
+
 	ProjectSettings.add_property_info({"name": PREFIX + "graph_frames", "type": TYPE_INT, "hint": PROPERTY_HINT_RANGE, "hint_string": "30,600,30"})
 	ProjectSettings.add_property_info({"name": PREFIX + "graph_mode", "type": TYPE_INT, "hint": PROPERTY_HINT_ENUM, "hint_string": "Frame time,Instantaneous FPS"})
 	if changed:
@@ -92,5 +95,12 @@ func _disable_plugin() -> void:
 		remove_autoload_singleton(AUTOLOAD)
 
 func _owns_autoload() -> bool:
-	var path := str(ProjectSettings.get_setting("autoload/" + AUTOLOAD, ""))
-	return path == RUNTIME or path == "*" + RUNTIME
+	var path := str(ProjectSettings.get_setting("autoload/" + AUTOLOAD, "")).trim_prefix("*")
+	if path == RUNTIME:
+		return true
+	# Recent Godot versions persist autoloads using resource UIDs.
+	if path.begins_with("uid://"):
+		var uid := ResourceUID.text_to_id(path)
+		if uid != ResourceUID.INVALID_ID:
+			return ResourceUID.has_id(uid) and ResourceUID.get_id_path(uid) == RUNTIME
+	return false

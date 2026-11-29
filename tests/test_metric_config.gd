@@ -8,7 +8,7 @@ func _initialize() -> void:
 			assert(FGMetrics.METRICS.has(id))
 			assert(not seen.has(id))
 			seen[id] = true
-	assert(seen.size() == 24)
+	assert(seen.size() == 25)
 	assert(FGMetrics.visible_in_mode("fps", 0))
 	assert(not FGMetrics.visible_in_mode("graph", 0))
 	assert(FGMetrics.visible_in_mode("graph", 1))

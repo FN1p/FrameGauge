@@ -1,5 +1,86 @@
 # Changelog
 
+## 0.9.11 — Installation compatibility
+
+- Restore the original `addons/pft_benchmark` installation path for upgrades from the published 0.8.0.
+- Preserve the FrameGauge brand, settings and autoload identifier.
+- Omit generated UID and import sidecars from the addon ZIP to preserve locally generated identifiers on upgrades.
+
+## 0.9.10 — Regression hardening
+
+- Validate saved report structure and skip malformed spike records.
+- Reject incomplete frame CSV data instead of drawing a partial timeline.
+- Ignore invalid local FPS target and color settings; guard non-finite capture parameters and enforce the recorder frame cap.
+
+## 0.9.9 — Background hardware sampling
+
+- Move Windows RAM, process launch and checkpoint polling off the HUD thread.
+- Single bounded worker mailbox; no queued samples, discard cancelled results.
+- Lower priority PowerShell and longer refresh interval.
+- Retain the 0.9.8 counter queries and diagnostics.
+
+## 0.9.8 — Windows diagnostic candidate
+
+- Collect working set before WMI queries; publish incremental local results.
+- Report worker status and counter errors in Godot Output and HUD tooltips.
+- Preserve opt-in and debug-only behavior; Windows validation pending.
+
+## 0.9.7 — HUD efficiency
+
+- Native ring-buffer slicing and shared statistics snapshots.
+- Batch adjacent same-color graph segments; preserve every sample and threshold.
+- Avoid redundant color updates and idle recorder dispatch.
+- No new network or native dependencies.
+
+## 0.9.6 — Clean installation and lifecycle hotfix
+
+- Recognize Godot resource UID autoload paths when disabling or re-enabling FrameGauge.
+- Regression checks for installation, dock settings, mouse capture, HUD bounds and auto-stop recording.
+
+## 0.9.5 — Stability & recording efficiency
+
+- Incremental bounded benchmark preview preserves peak frame times.
+- Skip contextual counter collection for spikes outside the retained top 100.
+- Keep opt-in render timing active during recordings with hidden HUD.
+- Publish summary only after successful CSV export; neutral color for unavailable 1% low.
+- No MCP or network integration.
+
+## 0.9.4 — Advanced Profiler
+
+- Clickable elapsed-time timeline, peak preservation and retained spike inspection.
+- Heuristic timing clues with explicit uncertainty.
+- Compare five metrics and flag environment differences.
+- Local HTML and plain-text AI reports.
+
+## 0.9.3 — Hardware monitoring candidate
+
+- Experimental opt-in Windows host CPU and busiest GPU engine via local PowerShell/WMI, debug only; no network. Actual Windows sampling not yet validated.
+- Process resident RAM on Linux, experimental on Windows. 25 HUD metrics.
+- Attach latest host sample and age to spike reports when available.
+- Preserve English-only UI, addon path and prior preferences.
+
+## 0.9.2 — English UI and folder migration
+
+- English-only plugin interface, isolated from host-game automatic translations.
+- Removed the old HUD language selector and Russian dictionary.
+- Renamed the addon folder to `addons/framegauge`; legacy settings, autoload and local report compatibility retained.
+- Upgrading requires disabling and removing the old addon directory before installing the new one.
+
+## 0.9.1 — Neutral UI
+
+- Independent neutral runtime theme; six sidebar pages.
+- Target-FPS color states on HUD and graphs, persisted with settings.
+- Session history, report preview and two-session comparison.
+- Benchmark graph, updated editor dock styling.
+
+
+## 0.9.0 — local diagnostics candidate
+
+- Opt-in benchmark recorder with countdown, duration and spike threshold.
+- Capture independent of HUD visibility; bounded spike retention and frame history.
+- Local per-session CSV and JSON reports for offline analysis.
+- No network services or AI API. Windows utilization remains unavailable.
+
 ## 0.8.0 — first public beta candidate
 - Clarified installation paths and troubleshooting for nested addons folders.
 - Added release packaging metadata, store submission instructions and release notes.

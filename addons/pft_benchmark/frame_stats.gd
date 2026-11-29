@@ -35,17 +35,28 @@ func average_fps() -> float:
 
 func samples(limit: int = 1200) -> PackedFloat64Array:
 	var n := clampi(limit, 0, count)
-	var result := PackedFloat64Array()
-	result.resize(n)
-	for i in range(n):
-		result[i] = _data[posmod(_next - n + i, capacity)]
+	if n == 0:
+		return PackedFloat64Array()
+	var start := posmod(_next - n, capacity)
+	var end := start + n
+	# Native packed-array slices avoid a GDScript loop and modulo per element.
+	if end <= capacity:
+		return _data.slice(start, end)
+	var result := _data.slice(start, capacity)
+	result.append_array(_data.slice(0, end - capacity))
 	return result
 
 func one_percent_low() -> float:
 	# Require 100 frames: otherwise the worst 1% is not meaningful.
 	if count < 100:
 		return 0.0
-	var sorted := samples()
+	return low_from_samples(samples())
+
+static func low_from_samples(values: PackedFloat64Array) -> float:
+	var count := values.size()
+	if count < 100:
+		return 0.0
+	var sorted := values.duplicate()
 	sorted.sort()
 	var n := maxi(1, ceili(float(count) * 0.01))
 	var tail_sum := 0.0

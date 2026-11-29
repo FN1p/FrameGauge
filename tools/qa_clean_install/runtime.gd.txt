@@ -1,0 +1,51 @@
+extends Node
+var fails := 0
+func check(ok: bool, msg: String):
+ print("PASS: " + msg if ok else "FAIL: " + msg)
+ if not ok: fails += 1
+func _ready():
+ await get_tree().process_frame
+ var m := get_node("/root/PFTBenchmark")
+ check(m.call("is_monitor_available"), "standalone addon runtime available")
+ var panel: Control = m.get("_panel")
+ var menu: Control = m.get("_appearance")
+ Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+ m.call("open_settings")
+ check(Input.mouse_mode == Input.MOUSE_MODE_VISIBLE and menu.visible, "settings release captured mouse")
+ m.call("_cancel_appearance")
+ check(Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not menu.visible, "settings restore captured mouse")
+ Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+ var key := InputEventKey.new()
+ key.pressed = true
+ key.keycode = KEY_F9
+ m.call("_input", key)
+ check(not panel.visible, "F9 hides HUD")
+ m.call("_input", key)
+ check(panel.visible, "F9 shows HUD")
+ key.shift_pressed = true
+ var prev := int(m.get("_mode"))
+ m.call("_input", key)
+ check(int(m.get("_mode")) == (prev + 1) % 4, "Shift+F9 cycles layout")
+ m.call("set_mode", 2)
+ for corner in range(4):
+  m.set("_corner", corner)
+  m.set("_scale_factor", 2.0)
+  m.call("_place_panel")
+  await get_tree().process_frame
+  var rect := Rect2(panel.position, panel.size * panel.scale)
+  var bounds := get_viewport().get_visible_rect()
+  check(rect.position.x >= 0 and rect.position.y >= 0 and rect.end.x <= bounds.end.x + 2 and rect.end.y <= bounds.end.y + 2, "HUD fits corner %d at 200%%" % corner)
+ var metrics: Dictionary = m.get("_metric_nodes")
+ check(metrics.size() == 25, "all 25 metric controls present")
+ m.call("set_mode", 0)
+ check(metrics["fps"].visible and not metrics["graph"].visible, "minimal preset")
+ m.call("set_mode", 2)
+ check(metrics["graph"].visible and metrics["hardware"].visible, "full preset")
+ check(m.call("start_session", 1.0, 33.333, 0.0), "start timed recording")
+ m.call("set_overlay_visible", false)
+ await get_tree().create_timer(2.0).timeout
+ check(not m.get("_session").active and not m.is_processing(), "automatic stop with HUD hidden")
+ var folder := DirAccess.open("user://framegauge/reports")
+ check(folder != null and folder.get_directories().size() > 0, "automatic report saved")
+ print("Clean runtime failures: ", fails)
+ get_tree().quit(fails)

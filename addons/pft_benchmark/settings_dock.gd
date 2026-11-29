@@ -22,16 +22,17 @@ var _preview_fps: Label
 var _slider_labels := {}
 
 func build(defaults: Dictionary) -> void:
+	auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_defaults = defaults.duplicate()
 	name = "FrameGauge"
 	add_theme_constant_override("separation", 8)
 	var title := Label.new()
 	title.text = "FrameGauge"
 	title.add_theme_font_size_override("font_size", 18)
-	title.add_theme_color_override("font_color", Color("81d6b4"))
+	title.add_theme_color_override("font_color", FGStyle.INK)
 	add_child(title)
 	var sub := Label.new()
-	sub.text = "Performance monitor  /  Free 0.8.0"
+	sub.text = "Performance monitor  /  Free 0.9.11"
 	sub.add_theme_color_override("font_color", FGStyle.MUTED)
 	sub.add_theme_font_size_override("font_size", 11)
 	add_child(sub)
@@ -44,12 +45,13 @@ func build(defaults: Dictionary) -> void:
 	_check(fields, "show_on_start", "Show HUD on start")
 	_check(fields, "allow_release", "Allow in release exports")
 	_check(fields, "editor_telemetry", "Send live metrics to editor (debug only)")
+	_check(fields, "windows_host_counters", "Windows hardware counters (experimental)")
+	_caption(fields, "Opt-in local PowerShell/WMI worker; debug builds only. Restart game to apply.")
 	fields = _tab(tabs, "Style")
 	_section(fields, "APPEARANCE")
 	_choice(fields, "mode", "Layout", ["Minimal", "Standard", "Full", "Custom"])
 	(_fields["mode"] as OptionButton).item_selected.connect(func(_index: int): _update_metric_count())
 	_choice(fields, "corner", "Corner", ["Top left", "Top right", "Bottom left", "Bottom right"])
-	_choice(fields, "language", "HUD language", ["English", "Русский"])
 	_slider(fields, "scale", "HUD size", 0.4, 2.0, 0.05)
 	var sizes := HBoxContainer.new()
 	fields.add_child(sizes)

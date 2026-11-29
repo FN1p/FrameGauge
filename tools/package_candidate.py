@@ -17,7 +17,7 @@ excluded = {'.godot', '.git', '__pycache__', 'dist'}
 def include(p):
     return p.is_file() and not (set(p.relative_to(root).parts) & excluded) and p.suffix not in {'.log', '.tmp', '.pyc', '.zip'}
 files = sorted(p for p in root.rglob('*') if include(p))
-addon_files = [p for p in files if addon in p.parents]
+addon_files = [p for p in files if addon in p.parents and p.suffix not in {'.uid', '.import'}]
 def make(name, selected):
     dest = out/name
     with zipfile.ZipFile(dest, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as z:

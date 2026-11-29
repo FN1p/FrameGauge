@@ -1,65 +1,125 @@
-# FrameGauge — 0.9.11 Beta Candidate
+# FrameGauge
 
-**Performance monitoring for Godot, by PFT Studio.** Free, MIT, no paid tier or account required. Godot 4.7.2 is the test target. 0.9.7 is an update candidate and needs separate Windows validation before publication.
+**Performance monitoring & benchmarking toolkit for Godot — by PFT Studio.**
 
-## Install
-Download the **addon ZIP**, not the demo ZIP. Extract it into the folder that contains your game’s `project.godot` (the archive already contains `addons/`). The correct path is `res://addons/pft_benchmark/plugin.cfg`, never `res://addons/addons/pft_benchmark/plugin.cfg`. If manually copying, copy the inner `pft_benchmark` folder into your existing `addons/` folder. Enable **FrameGauge Free** in Project > Project Settings > Plugins. A FrameGauge dock appears and the plugin adds the `PFTBenchmark` autoload. Do not copy the demo's `project.godot` into your game. Disable the plugin before deleting its directory; it removes its own autoload, not an unrelated one.
+[![Version](https://img.shields.io/badge/release-0.9.11%20Beta-45b99a)](https://github.com/FN1p/FrameGauge/releases/tag/v0.9.11-beta)
+[![Godot](https://img.shields.io/badge/tested%20with-Godot%204.7.2-478cbf)](https://github.com/FN1p/FrameGauge/actions/runs/46299783310)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/FN1p/FrameGauge/blob/main/LICENSE)
 
-**Updating from 0.8.0 or earlier:** back up the project, stop the game, close Godot, and extract the addon ZIP into the project root, replacing files in `addons/pft_benchmark`. Reopen Godot and check that FrameGauge Free is enabled and the HUD works. The original folder, autoload name and settings keys are retained. If you tested 0.9.2–0.9.10, first disable that addon and remove `addons/framegauge` before installing this version; do not keep both folders. If a stale PFTBenchmark autoload points to a removed folder, remove only that stale entry and re-enable FrameGauge. Do not replace the game’s project.godot. Automatic Asset Store updates are not yet validated.
+[Download addon ZIP](https://github.com/FN1p/FrameGauge/releases/download/v0.9.11-beta/FrameGauge_0.9.11_addon.zip) · [Release notes](https://github.com/FN1p/FrameGauge/releases/tag/v0.9.11-beta) · [Русская документация](README_RU.md)
 
-## Use
-- F9: show/hide; Shift+F9: cycle layouts; Ctrl+F9: reset stats; Alt+left drag: move HUD; Ctrl+Shift+F9: return to corner. Alt+F9 (default) opens the complete settings menu; configurable in Controls. Esc cancels uncommitted changes. Drag position lasts until restart.
-- Setup: runtime enable, startup visibility, optional editor telemetry, release export opt-in. Style: layout, corner, size (40–200%), background opacity (0–100%), whole HUD opacity (35–100%), accent color, refresh and history size. The preview uses illustrative values. Metrics: 25 independent switches and Minimal/Standard/Full presets; individual editing selects Custom. Live: latest active reporting debug session.
-- Apply & save, then restart the running game. In-game appearance adjustments preview instantly; Save & close writes `user://pft_benchmark_appearance.cfg`, which overrides project HUD, metrics, shortcut and sampling defaults; Project defaults previews the project values and saving commits them. Runtime menu does not pause gameplay. The plugin interface is English only, independent of the game locale.
-- Debug builds by default; release exports and headless do not show a HUD by default. Optional telemetry uses the Godot editor debugger only, not an external service, and stops when HUD is hidden.
+FrameGauge helps you monitor a running game, capture performance sessions, inspect frame-time spikes and compare results before and after optimization. It is free and open source, with no account, paid tier or network service required.
 
-## What the numbers mean
-Frame time is a monotonic interval between process callbacks, not GPU time. FPS is the engine's FPS counter. Average FPS = frames / elapsed interval; rolling 1% low = reciprocal of the mean of the slowest ceil(1%) frame intervals (minimum 100 frames); default window 600 frames. Graph uses the configured recent sample count. Min/max and >33.333 ms spikes are rolling. CPU process/physics times are engine monitors; optional CPU/GPU render time refers to the root viewport. Unsupported timing is N/A. Enable render timing only if no other profiler owns viewport timing. Engine static memory and rendering video memory are engine estimates, not whole-process RAM or total VRAM. Host free/total RAM is OS physical memory; Linux CPU busy and a single readable DRM GPU busy counter are experimental host metrics, not per-game utilization. Windows host CPU busy, GPU busiest engine and process resident RAM are experimental opt-in counters; clocks and temperatures are not implemented. Process resident RAM is the resident set, not private memory. Draw calls, primitives and render objects are engine-wide; primitives do not always mean triangles. HUD update CPU is synchronous update cost only, not full overhead.
+## Features
 
-## Demo and tests (full project archive)
-Import `project.godot` with Godot 4.7 and F5. Select Low/Medium/High/Extreme or set 0–1024 rigid bodies and 0–1600 render-only meshes independently. Reset, Blast, shadows and orbit controls are available. Bodies may sleep. The 2D demo is `demo/main.tscn` (F6).
-- Enable Uncap FPS before A/B. The A/B test freezes bodies and camera, warms up for 2 seconds per condition and measures for 5 seconds each, HUD off then on. Repeat under identical conditions. Disable telemetry and render timing for HUD-only measurement. Driver limits, thermals, order and background tasks affect results.
-- The 60-second workload test has a 3-second warm-up, periodic impulses, a stationary camera, average FPS, full-run 1% low (N/A beyond 200,000 samples), and slow-frame count. It is not a deterministic physics benchmark.
-- Run `python tools/validate.py` for source/package checks. Run `python tools/validate.py --godot /path/to/godot` for engine import and test scripts; graphical checks still required. See VALIDATION.md and RELEASE_CHECKLIST.md.
+- **Live HUD:** 25 individually selectable metrics, FPS, frame time, average FPS, rolling 1% low, graphs, engine memory and rendering counters.
+- **Customization:** layouts, position, scale, opacity, refresh rate, graph settings, configurable shortcuts and target-FPS color indicators.
+- **Benchmarking:** timed recordings, automatic countdown, local session history and side-by-side comparison.
+- **Session Analyzer:** interactive timeline, retained spike context, CSV/JSON exports, offline HTML and plain-text reports suitable for manual AI-assisted analysis.
+- **Hardware monitoring:** experimental Linux and opt-in Windows host counters, including Windows CPU busy, busiest GPU engine and process resident RAM.
+- **Editor integration:** settings dock and optional local debug-session telemetry.
 
-## License and disclosure
-MIT license text included. Developed with AI-assisted coding and design; no AI-generated runtime data. No network dependency or external native module. Optional editor telemetry is local. All runtime metrics are from engine/OS counters or measured frame intervals. Do not treat unavailable hardware measurements as zero. Public distribution requires publisher approval and engine verification.
+## Installation
 
-## Quick HUD settings (0.9.7)
-Click **Settings** in the HUD or **HUD settings / size** in the demo lab. The configured shortcut (Alt+F9 by default) works even if the HUD is hidden, and is useful with a captured mouse. Appearance has layout, corner, size presets (50/75/100%), scale and opacity; Metrics lets you select individual visible counters. Editing metrics selects Custom; explicit layout presets restore their default visible metrics. Save & close persists layout, corner, metrics and appearance locally. Controls lets you capture a new settings shortcut (e.g. Ctrl+Shift+B). Advanced configures refresh rate, statistics and graph windows, graph type and render timing. Apply saves without closing; Save & close saves and closes. Cancel, Esc and × restore the last committed settings. Project defaults previews defaults; save to keep them. Changing the statistics window may discard old samples; cancel does not recover discarded samples. The settings panel does not pause the game.
+1. Download the **addon ZIP** from the release link above, not the source or demo archive.
+2. Extract it into the directory containing your game's `project.godot`. The archive already contains `addons/`. The correct path is `res://addons/pft_benchmark/plugin.cfg`.
+3. In Godot, open **Project > Project Settings > Plugins** and enable **FrameGauge Free**.
+4. Run the game in debug mode. Open the FrameGauge dock or press **Alt+F9** for runtime settings.
 
-## Release checks
-The full project includes a GitHub Actions workflow for Godot 4.7.2 (Linux and Windows). Run `python tools/validate.py --godot /path/to/godot --gui` on a machine with a display to also check runtime settings and load both demos. The validator works in a temporary copy with a unique project name; it does not overwrite your original project settings. CI is a proposed gate, not evidence that engine tests have passed.
+The plugin registers the `PFTBenchmark` autoload. Do not copy the demo's project.godot into your game. Disable the plugin before deleting its directory.
 
-Windows: run `CHECK_WINDOWS.cmd` in the full project and select your Godot 4.7.2 executable (Python 3 required). Attach `FRAMEGAUGE_QA.log` when reporting a failed test.
+### Updating from 0.8.0
 
-## Local session recording (0.9.7)
+Back up the project, stop the game, disable the addon and close Godot. Extract the new ZIP into the project root, replacing files in `addons/pft_benchmark`. Reopen Godot and enable FrameGauge Free if necessary. The original folder, autoload identifier and settings keys are retained.
 
-Open Alt+F9 → Benchmark, choose duration and spike threshold, then Start recording. A three-second countdown closes the menu; capture continues with the HUD hidden. Stop & export ends the session. Open local reports folder opens `user://framegauge/reports`. Each session contains `summary.json` (average FPS, 1% low, p50/p95/p99, up to 100 worst spikes with context) and `frames.csv` (all recorded intervals). Reports can be shared manually with an AI coding agent. Review hardware names before sharing. No network or automatic uploads. Engine context can be delayed or averaged; it cannot prove a root cause. Capture is capped at 250,000 frames; export is synchronous after capture. Compare identical scenarios and settings.
+If you tested versions 0.9.2–0.9.10, disable that addon and remove the alternative `addons/framegauge` folder before installing 0.9.11. Do not keep both folders. If a stale PFTBenchmark autoload points to a removed directory, remove only that stale entry and re-enable the plugin. Automatic Asset Store updates have not been validated.
 
-## Neutral UI and performance alerts
+## Controls
 
-Appearance: adjust target FPS (15–360) and turn color indicators on/off. Green ≥ target, yellow ≥75%, orange ≥50%, red below 50%. Settings and HUD use an independent neutral theme. History lists up to 100 local sessions; select two with Ctrl+click to compare older and newer results. Graphs preserve worst frames per bucket when downsampled; no estimated hardware counters are introduced.
+| Shortcut | Action |
+| --- | --- |
+| F9 | Show / hide HUD |
+| Shift+F9 | Cycle layouts |
+| Ctrl+F9 | Reset statistics |
+| Alt+F9 | Open settings (configurable) |
+| Alt + left mouse drag | Move HUD |
+| Ctrl+Shift+F9 | Return HUD to its corner |
+| Esc | Cancel uncommitted settings |
 
-## Experimental Windows hardware counters
+The HUD drag position lasts until restart. The settings menu does not pause gameplay.
 
-Disabled by default. In the FrameGauge editor dock, open Setup, enable **Windows hardware counters (experimental)**, apply/save and restart the game in a debug build. Requires Windows PowerShell 5.1 and working local WMI/CIM performance counters (GPU engine counters require a compatible WDDM driver). The addon launches at most one short-lived local PowerShell process, no more often than every five seconds, without a shell, elevation, network or execution-policy bypass. It collects requested host counters and writes a randomly named temporary JSON file in the game's local user directory, which the addon removes after reading. Hiding the HUD or leaving the game stops the worker. The worker is opt-in even in debug mode; release builds do not start it. Linux process resident RAM uses /proc/self/status.
+### Configuration
 
-Host CPU is system-wide processor busy time. GPU busiest engine is the highest utilization among physical GPU engines across adapters, aggregated across processes, not per-game GPU load or necessarily the adapter rendering the game. Missing/invalid data is N/A. Counter polling, WMI and the external worker have overhead not captured by HUD update CPU; disable these counters for controlled benchmarks unless explicitly testing them. The worker result may be delayed. Spike reports include the latest HUD hardware poll and its age when available; the Windows result also carries its result age. No automatic root-cause claim is made. Actual Windows counter availability, worker overhead and cleanup have not been verified. Do not publish as a supported Windows feature until tested.
+The editor dock offers Setup, Style, Metrics, Controls and Live options. Apply & save and restart the game to apply project settings. Runtime settings are available via the HUD Settings button or Alt+F9, even when the HUD is hidden.
 
-References: [Microsoft WMI performance monitoring](https://learn.microsoft.com/en-us/windows/win32/wmisdk/wmi-tasks--performance-monitoring), [GPU performance in Task Manager](https://devblogs.microsoft.com/directx/gpus-in-the-task-manager/).
+- Scale: 40–200%; background opacity: 0–100%; overall opacity: 35–100%.
+- Metrics: 25 individual switches and Minimal / Standard / Full presets. Manual changes select Custom.
+- Target FPS: 15–360; green at target, yellow at 75%, orange at 50%, red below 50%. Color alerts are optional.
+- Save & close persists local overrides in `user://pft_benchmark_appearance.cfg`. Apply saves without closing. Cancel, Esc and the close button restore committed settings. Project defaults previews project values; save to retain them.
+- Reducing the statistics window can discard older samples; cancelling does not restore them.
 
-## Session Analyzer (0.9.7)
-Open History, select a session, click a peak or choose a retained spike. Context is only available for retained spikes and is not causal proof. Compare two recordings with Ctrl-click. Export HTML + AI report creates offline `report.html` and `analysis.txt` alongside the JSON/CSV. Review hardware metadata before sharing. Older session reports are supported.
+The plugin UI is English-only. HUD and editor telemetry are intended for debug use by default. Release-export HUD is opt-in; headless runs do not display it. Editor telemetry uses the local Godot debugger and stops when the HUD is hidden.
 
-## 0.9.7 stability
-Benchmark preview uses bounded incremental peak buckets. Context is collected only for retained candidates. If render timing is enabled, capture keeps it active even when the HUD is hidden. Completed summaries are published only after the frame CSV is written. No MCP or network service.
+## Recording and analyzing performance
 
-## 0.9.7 HUD efficiency
-Native packed-array extraction, batched graph segments and reduced redundant UI updates. All frame samples and status thresholds are preserved. See VALIDATION.md in the full project for measured extraction microbenchmark results; whole-game overhead is not yet measured.
+1. Open **Alt+F9 > Benchmark**, select duration and spike threshold, then Start recording.
+2. After a three-second countdown, play the scenario. Recording continues even with the HUD hidden.
+3. Stop & export, or let the recording finish. Open local reports folder opens `user://framegauge/reports`.
+4. In **History**, inspect a session, select a timeline peak or retained spike, or Ctrl-click two sessions to compare them.
+5. Use Export HTML + AI report to create offline reports.
 
-## Windows diagnostics (0.9.8)
-Enable Windows hardware counters in Setup, save and restart a debug game. Wait up to 25 seconds and inspect Godot Output for `[FrameGauge Windows]`. RAM is sampled before WMI CPU/GPU; missing values remain N/A. Windows 0.9.8 was observed returning counters on a real PC; the new asynchronous path needs Windows validation.
+| File | Contents |
+| --- | --- |
+| summary.json | Average FPS, 1% low, p50/p95/p99 and up to 100 worst spikes with context |
+| frames.csv | Recorded frame intervals |
+| report.html | Offline human-readable report |
+| analysis.txt | Plain-text report for optional manual AI-assisted analysis |
 
-## 0.9.9 background sampling
-Windows system queries run on one low-priority thread, not in HUD updates. PowerShell queries run at most once per 10 seconds after completion. Values are asynchronous; unavailable readings remain N/A. Shutdown waits for cleanup.
+History displays up to 100 local sessions. Capture is capped at 250,000 frames; export is synchronous after capture. Compare identical scenarios and settings. Spike context is a diagnostic clue, not proof of a root cause. No reports are uploaded automatically; review hardware metadata before sharing.
+
+## Hardware monitoring
+
+Windows hardware counters are **experimental and off by default**. In the editor dock, open Setup, enable **Windows hardware counters (experimental)**, apply/save and restart a debug game.
+
+The local worker uses Windows PowerShell 5.1 and WMI/CIM counters (GPU counters require a compatible WDDM driver). Queries run on a background thread, with at most one child process and a 10-second interval after completion. No elevation, network or execution-policy bypass is required. Local temporary JSON checkpoints are cleaned up by the worker. Release builds do not start it.
+
+If counters remain N/A, wait up to 25 seconds and inspect Godot Output for `[FrameGauge Windows]` diagnostics. The counters depend on the OS and driver and may be unavailable.
+
+| Metric | Meaning |
+| --- | --- |
+| Host CPU busy | System-wide CPU utilization |
+| GPU busiest engine | Highest GPU-engine utilization across adapters and processes, not per-game GPU load |
+| Process resident RAM | Resident working set, not private memory |
+| Render CPU / GPU | Optional root viewport render timing |
+| HUD update CPU | Synchronous HUD update cost, not total addon overhead |
+
+On Linux, process resident RAM uses /proc/self/status. Host CPU and readable DRM GPU counters are experimental. Missing or invalid readings remain N/A, never estimated as zero. Temperatures and clock speeds are not implemented.
+
+Frame time measures the interval between process callbacks, not GPU time. Rolling 1% low is the reciprocal of the mean of the slowest ceil(1%) frame intervals (minimum 100 frames, default window 600). Engine static and video memory counters are not whole-process RAM or total VRAM. Draw calls, primitives and rendered objects are engine-wide; primitives are not always triangles. Disable optional render timing if another profiler owns viewport timing. Disable hardware sampling for controlled HUD-only benchmarks unless explicitly measuring its overhead.
+
+## Compatibility & validation
+
+**0.9.11 is a public beta, tested with Godot 4.7.2.**
+
+- [Windows and Linux CI passed for the release commit](https://github.com/FN1p/FrameGauge/actions/runs/46299783310).
+- Local checks covered scripts, unit tests, GUI smoke tests, clean installation, 2D/3D demos and migration from 0.8.0.
+- Windows hardware sampling was observed working on a developer PC in 0.9.8 and 0.9.9; coverage across hardware configurations and the final 0.9.11 build is limited.
+- Earlier Godot versions, mobile/web, other operating systems, automatic store updates, release-export behavior and extended leak testing are not fully validated.
+
+No claim of zero overhead or universal hardware support is made.
+
+### Demo and developer checks
+
+Use the full source repository rather than the addon ZIP. Open its project.godot in Godot 4.7.2 and press F5 for the 3D lab, or open demo/main.tscn and press F6 for the 2D lab. The 3D lab includes workload presets, up to 1,024 rigid bodies and 1,600 render-only meshes, orbit controls, shadows and impulses.
+
+The A/B test measures HUD off/on with a frozen scene, two seconds of warm-up and five seconds of measurement per condition. Enable Uncap FPS and repeat under identical conditions. The 60-second workload test is not a deterministic physics benchmark.
+
+Run `python tools/validate.py` for source checks, or `python tools/validate.py --godot /path/to/godot --gui` for engine and graphical checks. On Windows, CHECK_WINDOWS.cmd helps select the engine and generate FRAMEGAUGE_QA.log. See [validation documentation](https://github.com/FN1p/FrameGauge/blob/main/VALIDATION.md) and [changelog](https://github.com/FN1p/FrameGauge/blob/main/CHANGELOG.md).
+
+## Feedback and license
+
+Report reproducible bugs through [GitHub Issues](https://github.com/FN1p/FrameGauge/issues). Include your Godot version, OS, renderer, steps to reproduce and relevant logs. Review reports for hardware metadata before sharing.
+
+MIT licensed. Developed with AI-assisted coding and design. Runtime performance data comes from Godot, OS counters and measured intervals, not AI-generated values. No external AI API or MCP service is required.
+
+**PFT Studio** · [Telegram](https://t.me/PFT_Studio)

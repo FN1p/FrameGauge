@@ -6,7 +6,7 @@
 [![Godot](https://img.shields.io/badge/tested%20with-Godot%204.7.2-478cbf)](https://github.com/FN1p/FrameGauge/actions/runs/46299783310)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/FN1p/FrameGauge/blob/main/LICENSE)
 
-[Download addon ZIP](https://github.com/FN1p/FrameGauge/releases/download/v0.9.11-beta/FrameGauge_0.9.11_addon.zip) · [Release notes](https://github.com/FN1p/FrameGauge/releases/tag/v0.9.11-beta) · [Русская документация](README_RU.md)
+[Download addon ZIP](https://github.com/FN1p/FrameGauge/releases/download/v0.9.11-beta/FrameGauge_0.9.11_addon.zip) · [Release notes](https://github.com/FN1p/FrameGauge/releases/tag/v0.9.11-beta) · [Русская документация](README_RU.md) · [Discord](https://discord.gg/PtPa6quYp2)
 
 FrameGauge helps you monitor a running game, capture performance sessions, inspect frame-time spikes and compare results before and after optimization. It is free and open source, with no account, paid tier or network service required.
 
@@ -122,4 +122,4 @@ Report reproducible bugs through [GitHub Issues](https://github.com/FN1p/FrameGa
 
 MIT licensed. Developed with AI-assisted coding and design. Runtime performance data comes from Godot, OS counters and measured intervals, not AI-generated values. No external AI API or MCP service is required.
 
-**PFT Studio** · [Telegram](https://t.me/PFT_Studio)
+**PFT Studio** · [Telegram](https://t.me/PFT_Studio) · [Discord](https://discord.gg/PtPa6quYp2)

@@ -6,7 +6,7 @@
 [![Godot](https://img.shields.io/badge/tested%20with-Godot%204.7.2-478cbf)](https://github.com/FN1p/FrameGauge/actions/runs/46299783310)
 [![MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/FN1p/FrameGauge/blob/main/LICENSE)
 
-[Скачать ZIP аддона](https://github.com/FN1p/FrameGauge/releases/download/v0.9.11-beta/FrameGauge_0.9.11_addon.zip) · [Релиз](https://github.com/FN1p/FrameGauge/releases/tag/v0.9.11-beta) · [English documentation](README.md)
+[Скачать ZIP аддона](https://github.com/FN1p/FrameGauge/releases/download/v0.9.11-beta/FrameGauge_0.9.11_addon.zip) · [Релиз](https://github.com/FN1p/FrameGauge/releases/tag/v0.9.11-beta) · [English documentation](README.md) · [Discord](https://discord.gg/PtPa6quYp2)
 
 FrameGauge позволяет наблюдать за работающей игрой, записывать сессии производительности, исследовать скачки времени кадра и сравнивать результаты до и после оптимизации. Плагин бесплатный, с открытым исходным кодом, без обязательной регистрации, платного тарифа и сетевых сервисов.
 
@@ -122,4 +122,4 @@ A/B-тест сравнивает HUD off/on в замороженной сце�
 
 Лицензия MIT. При разработке применялись ИИ-ассистенты для кода и дизайна. Метрики получаются из Godot, ОС и реальных измерений, а не генерируются ИИ. Внешний AI API или MCP не требуется.
 
-**PFT Studio** · [Telegram](https://t.me/PFT_Studio)
+**PFT Studio** · [Telegram](https://t.me/PFT_Studio) · [Discord](https://discord.gg/PtPa6quYp2)

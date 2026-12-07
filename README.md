@@ -1,6 +1,8 @@
 # FrameGauge
 
-**Performance monitoring & benchmarking toolkit for Godot — by PFT Studio.**
+**In-game FPS and frametime profiler for Godot — by PFT Studio.**
+
+[**Install from the Godot Asset Store**](https://store.godotengine.org/asset/pft-studio/framegauge/)
 
 [![Version](https://img.shields.io/badge/release-0.9.11%20Beta-45b99a)](https://github.com/FN1p/FrameGauge/releases/tag/v0.9.11-beta)
 [![Godot](https://img.shields.io/badge/tested%20with-Godot%204.7.2-478cbf)](https://github.com/FN1p/FrameGauge/actions/runs/46299783310)

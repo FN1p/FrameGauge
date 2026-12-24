@@ -47,21 +47,27 @@ static func load_session(path: String) -> Dictionary:
 	var frames := PackedFloat64Array()
 	if csv != null and csv.get_length() <= MAX_BYTES:
 		var header := csv.get_csv_line()
-		if header.size() >= 3 and header[2] == "frame_ms":
-			while not csv.eof_reached() and frames.size() < MAX_FRAMES:
+		if header.size() >= 3 and header[0] == "frame" and header[1] == "elapsed_ms" and header[2] == "frame_ms":
+			var elapsed := 0.0
+			var valid_rows := true
+			while not csv.eof_reached():
 				var row := csv.get_csv_line()
 				if row.size() == 1 and row[0].is_empty(): continue
-				if row.size() < 3 or not row[0].is_valid_int() or int(row[0]) != frames.size() + 1 or not row[2].is_valid_float():
-					frames.clear()
+				if frames.size() >= MAX_FRAMES or row.size() < 3 or not row[0].is_valid_int() or int(row[0]) != frames.size() + 1 or not row[1].is_valid_float() or not row[2].is_valid_float():
+					valid_rows = false
 					break
 				var ms := float(row[2])
-				if not is_finite(ms) or ms <= 0.0:
-					frames.clear()
+				var timestamp := float(row[1])
+				elapsed += ms
+				# The recorder stores both values to six decimal places. Allow only
+				# cumulative rounding error, not arbitrary conflicting timestamps.
+				var tolerance := 0.001 + (frames.size() + 1) * 0.0000005
+				if not is_finite(ms) or ms <= 0.0 or not is_finite(timestamp) or absf(timestamp - elapsed) > tolerance:
+					valid_rows = false
 					break
 				frames.append(ms)
-		# Do not draw a misleading partial timeline when the CSV was truncated.
-		if frames.size() != int(data.frame_count) or (frames.size() == MAX_FRAMES and not csv.eof_reached() and not csv.get_line().strip_edges().is_empty()):
-			frames.clear()
+			if not valid_rows or frames.size() != int(data.frame_count) or absf(elapsed - float(data.duration_ms)) > 0.001 + frames.size() * 0.0000005:
+				frames.clear()
 	return {"summary": data, "frames": frames}
 
 static func peaks(frames: PackedFloat64Array, limit: int = 420) -> Array[Dictionary]:
@@ -108,8 +114,8 @@ static func describe(report: Dictionary, point: Dictionary) -> String:
 		if context.has("host_poll_age_ms"): lines.append("Host counters age: %s ms" % number(context.get("host_poll_age_ms")))
 	return "\n".join(lines)
 
-static func comparison(older: Dictionary, newer: Dictionary) -> String:
-	var lines := PackedStringArray(["Older → newer (candidate - baseline)"])
+static func comparison(older: Dictionary, newer: Dictionary, chronological: bool = true) -> String:
+	var lines := PackedStringArray(["Older → newer (candidate - baseline)" if chronological else "Baseline → candidate (change in %)" ])
 	for item in [["average_fps", "Average FPS"], ["one_percent_low_fps", "1% low FPS"], ["p95_frame_ms", "P95 ms"], ["p99_frame_ms", "P99 ms"], ["worst_frame_ms", "Worst ms"]]:
 		var a: Variant = older.get(item[0]); var b: Variant = newer.get(item[0])
 		var delta := "N/A"
@@ -118,8 +124,16 @@ static func comparison(older: Dictionary, newer: Dictionary) -> String:
 		lines.append("%s: %s → %s (%s)" % [item[1], number(a), number(b), delta])
 	var aenv: Variant = older.get("environment", {}); var benv: Variant = newer.get("environment", {})
 	if aenv is Dictionary and benv is Dictionary:
-		for key in ["godot", "renderer", "cpu", "gpu", "hud_visible_at_start", "render_timing_enabled"]:
+		for key in ["godot", "renderer", "cpu", "gpu", "hud_visible_at_start", "render_timing_enabled", "viewport_px", "fps_cap", "vsync"]:
 			if aenv.get(key) != benv.get(key): lines.append("Environment differs: " + key)
+	var duration_a := finite_number(older.get("duration_ms"))
+	var duration_b := finite_number(newer.get("duration_ms"))
+	if duration_a > 0.0 and duration_b > 0.0 and absf(duration_a - duration_b) > maxf(duration_a, duration_b) * 0.05:
+		lines.append("Different durations: %.1f s vs %.1f s." % [duration_a / 1000.0, duration_b / 1000.0])
+	var threshold_a := finite_number(older.get("spike_threshold_ms"))
+	var threshold_b := finite_number(newer.get("spike_threshold_ms"))
+	if threshold_a > 0.0 and threshold_b > 0.0 and not is_equal_approx(threshold_a, threshold_b):
+		lines.append("Different spike thresholds; do not compare spike counts.")
 	lines.append("Compare identical workloads, resolution, settings and capture durations. Lower frame time is better.")
 	return "\n".join(lines)
 

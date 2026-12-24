@@ -1,12 +1,14 @@
+> **1.0.0-rc.2 — локальный кандидат.** Целевые версии: Godot 4.7.2 / 4.8 Stable. В большой вкладке редактора есть сравнение, экспорт и открытие папки записи. До публикации требуются проверки платформ.
+
 # FrameGauge
 
 **Инструмент мониторинга производительности и бенчмаркинга для Godot от PFT Studio.**
 
-[![Версия](https://img.shields.io/badge/release-0.9.11%20Beta-45b99a)](https://github.com/FN1p/FrameGauge/releases/tag/v0.9.11-beta)
+[![Версия](https://img.shields.io/badge/published-0.9.11%20Beta-45b99a)](https://github.com/FN1p/FrameGauge/releases/tag/v0.9.11-beta)
 [![Godot](https://img.shields.io/badge/tested%20with-Godot%204.7.2-478cbf)](https://github.com/FN1p/FrameGauge/actions/runs/46299783310)
 [![MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/FN1p/FrameGauge/blob/main/LICENSE)
 
-[Скачать ZIP аддона](https://github.com/FN1p/FrameGauge/releases/download/v0.9.11-beta/FrameGauge_0.9.11_addon.zip) · [Релиз](https://github.com/FN1p/FrameGauge/releases/tag/v0.9.11-beta) · [English documentation](README.md) · [Discord](https://discord.gg/PtPa6quYp2)
+[ZIP предыдущей опубликованной 0.9.11 Beta](https://github.com/FN1p/FrameGauge/releases/download/v0.9.11-beta/FrameGauge_0.9.11_addon.zip) · [Релиз](https://github.com/FN1p/FrameGauge/releases/tag/v0.9.11-beta) · [English documentation](README.md) · [Discord](https://discord.gg/PtPa6quYp2)
 
 FrameGauge позволяет наблюдать за работающей игрой, записывать сессии производительности, исследовать скачки времени кадра и сравнивать результаты до и после оптимизации. Плагин бесплатный, с открытым исходным кодом, без обязательной регистрации, платного тарифа и сетевых сервисов.
 
@@ -21,14 +23,14 @@ FrameGauge позволяет наблюдать за работающей иг�
 
 ## Установка
 
-1. Скачайте **ZIP аддона**, а не исходники или демопроект.
+1. Используйте **FrameGauge_1.0.0-rc.2_addon.zip**, а не исходники или демопроект. Ссылка сверху ведёт на предыдущую опубликованную бету.
 2. Распакуйте архив в папку с project.godot вашей игры. Архив уже содержит addons/. Правильный путь: `res://addons/pft_benchmark/plugin.cfg`.
 3. В Godot откройте **Project > Project Settings > Plugins**, включите **FrameGauge Free**.
 4. Запустите игру в debug-режиме. Откройте панель FrameGauge или нажмите Alt+F9.
 
 Плагин добавляет autoload PFTBenchmark. Не копируйте project.godot демопроекта в свою игру. Перед удалением папки отключите аддон.
 
-### Обновление с 0.8.0
+### Обновление с 0.8.0 или 0.9.11
 
 Сделайте резервную копию проекта, остановите игру, отключите аддон и закройте Godot. Распакуйте новый ZIP с заменой файлов в addons/pft_benchmark. Откройте Godot и при необходимости снова включите FrameGauge Free. Исходный путь, имя autoload и ключи настроек сохранены.
 
@@ -61,6 +63,8 @@ FrameGauge позволяет наблюдать за работающей иг�
 Интерфейс плагина английский. По умолчанию HUD предназначен для отладочных сборок; отображение в release-экспорте включается отдельно. В headless HUD не отображается. Телеметрия передаётся только локальному отладчику Godot и прекращается при скрытии HUD.
 
 ## Запись и анализ производительности
+
+**Разбор скачка кадра (локальное превью).** Завершите запись и откройте **Alt+F9 → Benchmark**. Щёлкните по пику графика времени кадра: появятся номер кадра, время от начала записи и измеренные счётчики. Стрелки влево/вправо переключают сохранённые пики. Янтарные точки отмечают до 100 сохранённых скачков. N/A означает, что показатель не записан. Значения сами по себе не доказывают причину просадки.
 
 1. Alt+F9 > Benchmark: выберите длительность и порог скачка, нажмите Start recording.
 2. После трёхсекундного отсчёта пройдите игровой сценарий. Запись продолжается даже со скрытым HUD.

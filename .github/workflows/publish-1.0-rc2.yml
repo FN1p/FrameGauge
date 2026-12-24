@@ -1,0 +1,49 @@
+name: Publish FrameGauge 1.0 RC2
+on:
+  push:
+    branches: ['release/1.0.0-rc.2']
+    paths: ['.github/workflows/publish-1.0-rc2.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: framegauge-release-1.0-rc2
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/release/1.0.0-rc.2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the exact locally tested addon
+        shell: bash
+        run: |
+          cd release-assets
+          sha256sum --check SHA256SUMS.txt
+          cd ..
+          python3 - <<'PY'
+          import hashlib, pathlib, zipfile
+          path = pathlib.Path('release-assets/FrameGauge_1.0.0-rc.2_addon.zip')
+          assert hashlib.sha256(path.read_bytes()).hexdigest() == '6dcbd34b1ba0d4e7c961be4a9d3dc73eef9d9f3431f18ebda62f1b0810b4debc'
+          with zipfile.ZipFile(path) as archive:
+              assert archive.testzip() is None
+              assert all(n.startswith('addons/pft_benchmark/') and '..' not in pathlib.Path(n).parts for n in archive.namelist())
+              for n in archive.namelist():
+                  assert archive.read(n).replace(bytes([13,10]), bytes([10])) == pathlib.Path(n).read_bytes().replace(bytes([13,10]), bytes([10])), n
+          PY
+          python3 tools/validate.py
+      - name: Create immutable prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          tag=v1.0.0-rc.2
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite it."
+            exit 0
+          fi
+          gh release create "$tag" release-assets/FrameGauge_1.0.0-rc.2_addon.zip release-assets/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "FrameGauge 1.0 — Release Candidate 2" --prerelease --latest=false --notes-file RELEASE_NOTES.md
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json url,isPrerelease,assets,targetCommitish

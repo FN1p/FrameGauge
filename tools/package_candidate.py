@@ -4,7 +4,7 @@ from pathlib import Path
 import argparse, hashlib, re, subprocess, sys, zipfile
 root = Path(__file__).resolve().parents[1]
 addon = root / 'addons/pft_benchmark'
-version = re.search(r'^version="([^"\n]+)"', (addon/'plugin.cfg').read_text(), re.M).group(1)
+version = re.search(r'^version="([^"\n]+)"', (addon/'plugin.cfg').read_text(encoding='utf-8'), re.M).group(1)
 parser = argparse.ArgumentParser()
 parser.add_argument('--out', type=Path, default=root.parent/'dist')
 args = parser.parse_args()
@@ -13,7 +13,7 @@ if out == root or root in out.parents:
     sys.exit('Choose an output folder outside the project.')
 out.mkdir(parents=True, exist_ok=True)
 subprocess.run([sys.executable, str(root/'tools/validate.py')], check=True)
-excluded = {'.godot', '.git', '__pycache__', 'dist'}
+excluded = {'.godot', '.git', '__pycache__', 'dist', 'verification'}
 def include(p):
     return p.is_file() and not (set(p.relative_to(root).parts) & excluded) and p.suffix not in {'.log', '.tmp', '.pyc', '.zip'}
 files = sorted(p for p in root.rglob('*') if include(p))

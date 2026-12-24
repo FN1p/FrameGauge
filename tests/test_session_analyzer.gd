@@ -22,6 +22,8 @@ func _initialize() -> void:
 		check(FGAnalyzer.describe(loaded.summary, {"frame": 2, "frame_ms": 60.0, "elapsed_ms": 70.0}).contains("Investigate: GPU rendering"), "GPU clue")
 		check(FGAnalyzer.hints({}).contains("unknown"), "no fabricated cause")
 		check(FGAnalyzer.comparison({"average_fps": 50}, {"average_fps": 60}).contains("+20.0%"), "comparison")
+		var mismatch := FGAnalyzer.comparison({"duration_ms": 1000, "spike_threshold_ms": 30, "environment": {"viewport_px": "(1920, 1080)"}}, {"duration_ms": 60000, "spike_threshold_ms": 50, "environment": {"viewport_px": "(1280, 720)"}}, false)
+		check(mismatch.contains("Different durations") and mismatch.contains("Different spike thresholds") and mismatch.contains("viewport_px"), "comparison warns about incompatible measurement conditions")
 		check(FGAnalyzer.export_reports(path, loaded.summary).ok, "HTML and text export")
 		var html := FileAccess.get_file_as_string(path.path_join("report.html"))
 		check(html.contains("&lt;script&gt;") and not html.contains("<script>"), "HTML escaped")

@@ -2,13 +2,19 @@
 
 **In-game FPS and frametime profiler for Godot — by PFT Studio.**
 
-[**Install from the Godot Asset Store**](https://store.godotengine.org/asset/pft-studio/framegauge/)
+[**Published beta on the Godot Asset Store**](https://store.godotengine.org/asset/pft-studio/framegauge/)
 
-[![Version](https://img.shields.io/badge/release-0.9.11%20Beta-45b99a)](https://github.com/FN1p/FrameGauge/releases/tag/v0.9.11-beta)
+[![Release](https://img.shields.io/badge/release-1.0.0--rc.2-47BDA6)](https://github.com/FN1p/FrameGauge/releases/tag/v1.0.0-rc.2)
 [![Godot](https://img.shields.io/badge/tested%20with-Godot%204.7.2-478cbf)](https://github.com/FN1p/FrameGauge/actions/runs/46299783310)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/FN1p/FrameGauge/blob/main/LICENSE)
 
-[Download addon ZIP](https://github.com/FN1p/FrameGauge/releases/download/v0.9.11-beta/FrameGauge_0.9.11_addon.zip) · [Release notes](https://github.com/FN1p/FrameGauge/releases/tag/v0.9.11-beta) · [Русская документация](README_RU.md) · [Discord](https://discord.gg/PtPa6quYp2)
+[Previous published 0.9.11 beta ZIP](https://github.com/FN1p/FrameGauge/releases/download/v0.9.11-beta/FrameGauge_0.9.11_addon.zip) · [Release notes](https://github.com/FN1p/FrameGauge/releases/tag/v0.9.11-beta) · [Русская документация](README_RU.md) · [Discord](https://discord.gg/PtPa6quYp2)
+
+**[Download RC2 addon ZIP](https://github.com/FN1p/FrameGauge/releases/download/v1.0.0-rc.2/FrameGauge_1.0.0-rc.2_addon.zip)** · [Release notes](RELEASE_NOTES.md)
+
+> Release candidate: Windows tested, Linux headless tested; Linux desktop and macOS native GUI are not yet verified.
+
+![FrameGauge benchmark spike inspector](docs/media/01-benchmark-controlled-spike.png)
 
 FrameGauge helps you monitor a running game, capture performance sessions, inspect frame-time spikes and compare results before and after optimization. It is free and open source, with no account, paid tier or network service required.
 
@@ -19,22 +25,22 @@ FrameGauge helps you monitor a running game, capture performance sessions, inspe
 - **Benchmarking:** timed recordings, automatic countdown, local session history and side-by-side comparison.
 - **Session Analyzer:** interactive timeline, retained spike context, CSV/JSON exports, offline HTML and plain-text reports suitable for manual AI-assisted analysis.
 - **Hardware monitoring:** experimental Linux and opt-in Windows host counters, including Windows CPU busy, busiest GPU engine and process resident RAM.
-- **Editor integration:** settings dock and optional local debug-session telemetry.
+- **Editor integration:** settings dock, dedicated results workspace and optional local debug-session telemetry.
 
 ## Installation
 
-1. Download the **addon ZIP** from the release link above, not the source or demo archive.
+1. Use the **FrameGauge_1.0.0-rc.2_addon.zip** from the RC2 GitHub release, not the source or demo archive.
 2. Extract it into the directory containing your game's `project.godot`. The archive already contains `addons/`. The correct path is `res://addons/pft_benchmark/plugin.cfg`.
 3. In Godot, open **Project > Project Settings > Plugins** and enable **FrameGauge Free**.
 4. Run the game in debug mode. Open the FrameGauge dock or press **Alt+F9** for runtime settings.
 
 The plugin registers the `PFTBenchmark` autoload. Do not copy the demo's project.godot into your game. Disable the plugin before deleting its directory.
 
-### Updating from 0.8.0
+### Updating from 0.8.0 or 0.9.11
 
 Back up the project, stop the game, disable the addon and close Godot. Extract the new ZIP into the project root, replacing files in `addons/pft_benchmark`. Reopen Godot and enable FrameGauge Free if necessary. The original folder, autoload identifier and settings keys are retained.
 
-If you tested versions 0.9.2–0.9.10, disable that addon and remove the alternative `addons/framegauge` folder before installing 0.9.11. Do not keep both folders. If a stale PFTBenchmark autoload points to a removed directory, remove only that stale entry and re-enable the plugin. Automatic Asset Store updates have not been validated.
+If you tested versions 0.9.2–0.9.10, disable that addon and remove the alternative `addons/framegauge` folder before installing this candidate. Do not keep both folders. If a stale PFTBenchmark autoload points to a removed directory, remove only that stale entry and re-enable the plugin. Automatic Asset Store updates have not been validated.
 
 ## Controls
 
@@ -63,6 +69,8 @@ The editor dock offers Setup, Style, Metrics, Controls and Live options. Apply &
 The plugin UI is English-only. HUD and editor telemetry are intended for debug use by default. Release-export HUD is opt-in; headless runs do not display it. Editor telemetry uses the local Godot debugger and stops when the HUD is hidden.
 
 ## Recording and analyzing performance
+
+**Inspect a recorded spike (local preview).** After stopping a recording, reopen **Alt+F9 → Benchmark**. Click a peak in the frame-time graph to pin the frame, timestamp and measured timings; use Left/Right for neighbouring retained spikes. Amber marks show retained spikes, not every slow frame when more than 100 occurred. N/A means a counter was not recorded. These measurements do not identify a cause.
 
 1. Open **Alt+F9 > Benchmark**, select duration and spike threshold, then Start recording.
 2. After a three-second countdown, play the scenario. Recording continues even with the HUD hidden.

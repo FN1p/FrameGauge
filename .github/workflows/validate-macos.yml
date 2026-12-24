@@ -1,0 +1,28 @@
+name: macOS Apple Silicon release validation
+on:
+  workflow_dispatch:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  macos-validation:
+    runs-on: macos-15
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        godot: ['4.7.2', '4.8']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch stable official universal Godot
+        env:
+          GODOT: ${{ matrix.godot }}
+        run: |
+          test "$(uname -m)" = arm64
+          archive="Godot_v${GODOT}-stable_macos.universal.zip"
+          curl --fail --location --retry 3 "https://github.com/godotengine/godot-builds/releases/download/${GODOT}-stable/${archive}" -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+      - name: Parser and unit tests
+        run: python3 tools/validate.py --godot "$RUNNER_TEMP/godot/Godot.app/Contents/MacOS/Godot"

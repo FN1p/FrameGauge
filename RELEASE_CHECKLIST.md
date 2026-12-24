@@ -1,35 +1,13 @@
-# FrameGauge 0.9.11 — release gates
+# FrameGauge 1.0.0-rc.2 — pre-publication gates
 
-Status: candidate, not approved for public release. Check only with evidence.
+- [x] Actual packaged addon ZIP installed, enabled/disabled/re-enabled three times; conflicting autoload preserved (92 assertions on Windows 4.7.2 and 4.8, real editor; FrameGauge main screen visible).
+- [x] Updates 0.8.0 → RC2 and 0.9.11 → RC2 on both Windows versions; preferences byte-identical and real old CSV readable after upgrade.
+- [x] Actual debug-template EXE, release-template EXE with HUD off by default, release-template EXE with explicit HUD opt-in on both 4.7.2 and 4.8 (capture and report readback also verified). 228 total migration/export assertions across both versions.
+- [x] Linux 4.8 official engine in Ubuntu WSL2: clean headless import with no previous EditorDock/RID leak, parser and all 15 `test_*.gd` scripts passed. Previous Linux 4.7.2 headless pass is from RC1, before the editor-only dock change.
+- [x] Existing stress evidence: 1,086 assertions on RC1's capture runtime; RC2 only changes editor dock lifecycle and version labels.
+- [x] ZIP contents, MIT license, installation/upgrade notes and local release listing draft prepared. Nothing published.
+- [ ] Native macOS Apple Silicon UI and recording test; CI workflow prepared but not run.
+- [ ] Native Linux desktop GUI, interactive visible-game A/B and automatic Godot Asset Store update acceptance. Do not promise full platform support before those are checked.
+- [ ] Publisher approval for public release candidate. Keep marked unstable; 1.0 Stable remains gated on pending desktop/platform checks.
 
-- [x] Source reference, preload alias and metric mapping checks.
-- [x] Linux: Godot 4.7.2 editor import and all script parser checks.
-- [x] Linux: all ten GDScript unit tests pass.
-- [x] Linux / Compatibility / llvmpipe: graphical runtime smoke test and both demo scenes launch.
-- [x] English-only runtime HUD and navigation under Russian locale.
-- [x] History analyzer: timeline selection, retained context, HTML/text exports, comparison.
-- [x] Bounded preview and hidden recording render timing tests.
-- [ ] Mobile and Forward+ actual Vulkan testing (environment fell back to Compatibility).
-- [x] Linux clean project enable, disable and re-enable; UID ownership.
-- [ ] Upgrade old addon without losing project/local config.
-- [ ] F5: 25 metrics, all layouts, custom selection, shortcut capture/rebind/conflicts.
-- [ ] Settings: preview, Apply, Save & close, Cancel/Esc, restart persistence.
-- [ ] Scale 40/75/200%, background 0/50/100%, opacity 35/100%, all corners and drag; 1080p/1440p/4K.
-- [ ] Forward+, Mobile, Compatibility; 2D/3D; unavailable counters shown as N/A.
-- [ ] Windows and Linux; debug/release export; headless disabled.
-- [ ] Editor telemetry, stale session clearing and HUD hide/reopen.
-- [ ] Repeat A/B five times uncapped; report median and range; test active workload separately.
-- [ ] 60-second workload, cancellation and rerun.
-- [ ] Real screenshots; publisher approves name and license.
-- [ ] Publish GitHub release and Asset Store listing only after relevant gates; disclose AI assistance.
-
-
-0.9.0 adds opt-in local benchmark capture, spike diagnostics and CSV/JSON reports. Verify on Windows before submitting this update.
-
-- [ ] Windows: opt-in counters match expected Task Manager/WMI values; verify no lingering child process or temporary JSON after hiding HUD/closing.
-- [ ] Measure opt-in worker overhead and review store submission requirements for external process usage.
-
-- [x] Background mailbox: simulated 120 ms query does not block polling; cancelled results discarded.
-- [ ] Windows 0.9.11: hardware counters, HUD refresh timing, and repeatable A/B with hardware counters off/on.
-
-- [x] Regression tests for malformed JSON, truncated CSV, invalid saved settings, and the 250,000-frame recorder limit.
+No Godot 4.9 use.

@@ -1,0 +1,1 @@
+6dcbd34b1ba0d4e7c961be4a9d3dc73eef9d9f3431f18ebda62f1b0810b4debc  FrameGauge_1.0.0-rc.2_addon.zip

@@ -39,6 +39,11 @@ func _initialize() -> void:
 	write(csv, "frame,elapsed_ms,frame_ms,spike\n1,10,10,0\n2,60,50,1\n")
 	loaded = FGAnalyzer.load_session(folder)
 	check(loaded.frames.size() == 2, "valid CSV still loads")
+	write(csv, "frame,elapsed_ms,frame_ms,spike\n1,10,10,0\n2,60,10,0\n")
+	check(FGAnalyzer.load_session(folder).frames.is_empty(), "same-row-count CSV with wrong elapsed duration is rejected")
+	write(csv, "frame,elapsed_ms,frame_ms,spike\n1,15,10,0\n2,60,50,1\n")
+	check(FGAnalyzer.load_session(folder).frames.is_empty(), "inconsistent per-row elapsed timestamp is rejected")
+	write(csv, "frame,elapsed_ms,frame_ms,spike\n1,10,10,0\n2,60,50,1\n")
 	check(FGAnalyzer.describe(data, {"frame": 2, "elapsed_ms": 60, "frame_ms": 50}).contains("Frame #2"), "malformed event does not break inspection")
 	check(FGAnalyzer.export_reports(folder, loaded.summary).ok, "recovered report exports")
 	for name in ["summary.json", "frames.csv", "report.html", "analysis.txt"]:

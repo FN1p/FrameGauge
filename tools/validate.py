@@ -9,7 +9,7 @@ errors=[]
 def check(ok,msg):
     if not ok: errors.append(msg)
 for p in root.rglob('*'):
-    if '.godot' in p.parts or '.git' in p.parts: continue
+    if set(p.relative_to(root).parts) & {'.godot', '.git', 'verification', '__pycache__'}: continue
     if p.suffix not in ('.gd','.tscn','.godot','.cfg'): continue
     s=p.read_text(encoding='utf-8')
     for path in re.findall(r'res://[^"\s]+',s):
@@ -20,20 +20,24 @@ for p in root.rglob('*'):
         names=re.findall(r'^(?:static )?func (\w+)\(',s,re.M)
         check(len(names)==len(set(names)), f'{p.name}: duplicate method')
         check('PFT / BENCHMARK' not in s and 'FREE  0.5.0' not in s, f'{p.name}: old visible brand')
-metric=(addon/'metric_config.gd').read_text(); runtime=(addon/'runtime.gd').read_text()
+metric=(addon/'metric_config.gd').read_text(encoding='utf-8'); runtime=(addon/'runtime.gd').read_text(encoding='utf-8')
 ids=set(re.findall(r'^\s*"(\w+)": \["[^"\n]+", "[^"\n]*", [012]\]',metric,re.M))
 check(len(ids)==25,'expected 25 metric IDs')
 visibility=runtime.split('_metric_nodes = {',1)[1].split('}',1)[0]
 check(ids==set(re.findall(r'"(\w+)":',visibility)),'runtime metric mapping mismatch')
 check(set(re.findall(r'_wanted\("(\w+)"\)',runtime))<=ids,'unknown metric')
-check('name="FrameGauge Free"' in (addon/'plugin.cfg').read_text(),'plugin name')
-check('version="0.9.11"' in (addon/'plugin.cfg').read_text(),'plugin version')
-check('PFTBenchmark="*res://addons/pft_benchmark/runtime.gd"' in (root/'project.godot').read_text(),'autoload compatibility')
+check('name="FrameGauge Free"' in (addon/'plugin.cfg').read_text(encoding='utf-8'),'plugin name')
+version_match = re.search(r'^version="([^"\n]+)"', (addon/'plugin.cfg').read_text(encoding='utf-8'), re.M)
+check(version_match is not None, 'plugin version')
+if version_match:
+    for script in ('runtime.gd', 'session_recorder.gd', 'settings_dock.gd'):
+        check(version_match.group(1) in (addon/script).read_text(encoding='utf-8'), script + ': inconsistent version')
+check('PFTBenchmark="*res://addons/pft_benchmark/runtime.gd"' in (root/'project.godot').read_text(encoding='utf-8'),'autoload compatibility')
 check('user://pft_benchmark_appearance.cfg' in runtime,'local config compatibility')
 check(not (root/'addons/framegauge').exists(), 'duplicate addon directory')
 check('AUTO_TRANSLATE_MODE_DISABLED' in runtime, 'runtime English translation isolation')
-check('AUTO_TRANSLATE_MODE_DISABLED' in (addon/'settings_dock.gd').read_text(), 'dock English translation isolation')
-check(not any(re.search(r'[\u0400-\u04ff]', p.read_text()) for p in addon.glob('*.gd')), 'Cyrillic in addon source')
+check('AUTO_TRANSLATE_MODE_DISABLED' in (addon/'settings_dock.gd').read_text(encoding='utf-8'), 'dock English translation isolation')
+check(not any(re.search(r'[\u0400-\u04ff]', p.read_text(encoding='utf-8')) for p in addon.glob('*.gd')), 'Cyrillic in addon source')
 ET.parse(addon/'icon.svg')
 if errors:
     print('\n'.join(errors)); sys.exit(1)
@@ -49,12 +53,12 @@ if args.godot:
     version = subprocess.run([godot, '--version'], capture_output=True, text=True, errors='replace', timeout=30)
     version_text = version.stdout.strip()
     print('Godot version: '+version_text, flush=True)
-    if version.returncode or not re.match(r'^4\.7\.2(?:\.|$)', version_text):
-        sys.exit('Release gate requires Godot 4.7.2; select its console executable on Windows.')
+    if version.returncode or not re.match(r'^(?:4\.7\.2|4\.8)\.stable(?:\.|$)', version_text):
+        sys.exit('Release gate requires stable Godot 4.7.2 or 4.8; select the console executable on Windows.')
     # Tests may modify project and user settings. Never run against the user's actual project.
     with tempfile.TemporaryDirectory(prefix='framegauge-test-') as tmp:
         isolated = pathlib.Path(tmp) / 'project'
-        shutil.copytree(root, isolated, ignore=shutil.ignore_patterns('.godot', '.git', '__pycache__'))
+        shutil.copytree(root, isolated, ignore=shutil.ignore_patterns('.godot', '.git', '__pycache__', 'verification'))
         project = isolated / 'project.godot'
         project.write_text(re.sub(r'^config/name=.*$', 'config/name="FrameGauge QA '+uuid.uuid4().hex+'"', project.read_text(encoding='utf-8'), flags=re.M), encoding='utf-8')
         def run(cmd, graphical=False):
@@ -71,7 +75,10 @@ if args.godot:
         for p in sorted((isolated/'tests').glob('test_*.gd')):
             run(['--script','res://tests/'+p.name])
         if args.gui:
-            run(['--rendering-method',args.renderer,'--audio-driver','Dummy','res://tests/gui_runtime_smoke.tscn'], graphical=True)
+            for smoke in ['gui_runtime_smoke', 'spike_results_smoke', 'workspace_dialog_smoke']:
+                # Separate game user-data directory for every smoke scenario.
+                project.write_text(re.sub(r'^config/name=.*$', 'config/name="FrameGauge QA '+uuid.uuid4().hex+'"', project.read_text(encoding='utf-8'), flags=re.M), encoding='utf-8')
+                run(['--rendering-method',args.renderer,'--audio-driver','Dummy','--resolution','1100x700','res://tests/'+smoke+'.tscn'], graphical=True)
             for scene in ['demo/main.tscn','demo/scene_3d.tscn']:
                 run(['--rendering-method',args.renderer,'--audio-driver','Dummy','--quit-after','180','res://'+scene], graphical=True)
     print('Requested engine checks passed; manual interaction, export, and performance checks remain required.')

@@ -4,7 +4,11 @@ extends EditorPlugin
 const FGMetrics = preload("res://addons/pft_benchmark/metric_config.gd")
 const FGDock = preload("res://addons/pft_benchmark/settings_dock.gd")
 const FGBridge = preload("res://addons/pft_benchmark/debug_bridge.gd")
+const FGWorkspace = preload("res://addons/pft_benchmark/editor_workspace.gd")
+var _workspace: FGWorkspace
+var _workspace_host: Control
 var _dock: FGDock
+var _dock_host: Control
 var _bridge: FGBridge
 
 const AUTOLOAD := "PFTBenchmark"
@@ -69,16 +73,75 @@ func _enter_tree() -> void:
 		ProjectSettings.save()
 	_dock = FGDock.new()
 	_dock.build(settings)
-	add_control_to_dock(DOCK_SLOT_RIGHT_BL, _dock)
+	# Godot 4.8 wraps legacy controls in an EditorDock. The implicit
+	# wrapper can survive headless editor shutdown on Linux; own it explicitly.
+	# Keep the legacy path for the older supported stable engine.
+	if _native_docks():
+		_dock_host = ClassDB.instantiate("EditorDock") as Control
+		if is_instance_valid(_dock_host):
+			_dock_host.name = "FrameGaugeSettings"
+			_dock_host.set("title", "FrameGauge Settings")
+			_dock_host.set("layout_key", "FrameGauge")
+			_dock_host.set("default_slot", ClassDB.class_get_integer_constant("EditorDock", "DOCK_SLOT_RIGHT_BL"))
+			_dock_host.set("icon_name", &"Performance")
+			_dock_host.add_child(_dock)
+			call("add_dock", _dock_host)
+	if not is_instance_valid(_dock_host):
+		add_control_to_dock(DOCK_SLOT_RIGHT_BL, _dock)
 	_bridge = FGBridge.new()
 	_bridge.sample_received.connect(_dock.receive_sample)
 	add_debugger_plugin(_bridge)
+	_workspace = FGWorkspace.new()
+	if _native_docks():
+		_workspace_host = ClassDB.instantiate("EditorDock") as Control
+		_workspace_host.name = "FrameGaugeMainDock"
+		_workspace_host.set("title", "FrameGauge")
+		_workspace_host.set("layout_key", "FrameGaugeWorkspace")
+		_workspace_host.set("default_slot", ClassDB.class_get_integer_constant("EditorDock", "DOCK_SLOT_MAIN_SCREEN"))
+		_workspace_host.set("available_layouts", ClassDB.class_get_integer_constant("EditorDock", "DOCK_LAYOUT_MAIN_SCREEN"))
+		_workspace_host.set("icon_name", &"Performance")
+		_workspace_host.set("global", false)
+		_workspace_host.set("allow_switch_screen", true)
+		_workspace_host.add_child(_workspace)
+		call("add_dock", _workspace_host)
+	else:
+		_workspace.hide()
+		EditorInterface.get_editor_main_screen().add_child(_workspace)
+
+func _native_docks() -> bool:
+	return int(Engine.get_version_info().get("minor", 0)) >= 8 and ClassDB.class_exists("EditorDock") and has_method("add_dock") and ClassDB.class_has_integer_constant("EditorDock", "DOCK_SLOT_MAIN_SCREEN")
+
+func _has_main_screen() -> bool:
+	return not _native_docks()
+
+func _get_plugin_name() -> String:
+	return "FrameGauge"
+
+func _get_plugin_icon() -> Texture2D:
+	return EditorInterface.get_editor_theme().get_icon("Performance", "EditorIcons")
+
+func _make_visible(value: bool) -> void:
+	if is_instance_valid(_workspace):
+		_workspace.visible = value
 
 func _exit_tree() -> void:
+	if is_instance_valid(_workspace_host):
+		call("remove_dock", _workspace_host)
+		if is_instance_valid(_workspace_host): _workspace_host.free()
+		_workspace_host = null
+		_workspace = null
+	elif is_instance_valid(_workspace):
+		_workspace.free()
+		_workspace = null
 	if is_instance_valid(_bridge):
 		remove_debugger_plugin(_bridge)
 		_bridge = null
-	if is_instance_valid(_dock):
+	if is_instance_valid(_dock_host):
+		call("remove_dock", _dock_host)
+		if is_instance_valid(_dock_host): _dock_host.free()
+		_dock_host = null
+		_dock = null
+	elif is_instance_valid(_dock):
 		remove_control_from_docks(_dock)
 		_dock.queue_free()
 		_dock = null

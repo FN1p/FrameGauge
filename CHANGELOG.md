@@ -1,3 +1,16 @@
+## 1.0.0-rc.2 (local release candidate, 2026-12-24)
+
+- Own the settings and main-screen EditorDock instances explicitly on Godot 4.8, removing them on plugin shutdown. Preserve the legacy 4.7.2 path, addon folder and autoload ID.
+- Clarify RC installation, migration and compatibility. No gameplay capture algorithm changes.
+
+## 1.0.0-rc.1 (local candidate, 2026-12-24)
+
+- Editor workspace: compare two saved recordings, export HTML/text, open the selected recording folder, compact comparison dialog.
+- Reject inconsistent CSV timestamps or duration even when the frame count is correct; retain the valid JSON summary and events instead of a misleading timeline.
+- Comparison warns about different durations, spike thresholds and environment; new sessions capture viewport size, FPS cap and VSync setting.
+- Stable Godot 4.7.2 and 4.8 validation; no development versions.
+- No changes to the report directory, original addon name, public API or user settings path.
+
 # Changelog
 
 ## 0.9.11 — Installation compatibility

@@ -9,6 +9,7 @@ const FGStyle = preload("res://addons/pft_benchmark/ui_style.gd")
 const FGSession = preload("res://addons/pft_benchmark/session_recorder.gd")
 const FGAnalyzer = preload("res://addons/pft_benchmark/session_analyzer.gd")
 const FGTimeline = preload("res://addons/pft_benchmark/session_timeline.gd")
+const FGSpikeInspector = preload("res://addons/pft_benchmark/spike_inspector.gd")
 const FGShortcut = preload("res://addons/pft_benchmark/shortcut_config.gd")
 const PREFIX := "pft_benchmark/"
 const INK := Color("e7edf6")
@@ -110,6 +111,7 @@ var _target_fps := 60.0
 var _status_colors := true
 var _target_field: SpinBox
 var _colors_field: CheckBox
+var _result_inspector: FGSpikeInspector
 var _benchmark_graph: FGGraph
 var _benchmark_summary: Label
 var _history_list: ItemList
@@ -734,7 +736,7 @@ func _build_appearance_panel() -> void:
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	navigation.add_child(spacer)
-	navigation.add_child(_label("0.9.11  /  Local", 12, MUTED))
+	navigation.add_child(_label("1.0.0-rc.2  /  Local", 12, MUTED))
 	tabs.tab_changed.connect(func(_tab_index: int):
 		for j in range(_nav_buttons.size()):
 			_nav_buttons[j].set_pressed_no_signal(j == _tab_index)
@@ -1277,6 +1279,9 @@ func _percent(value: float) -> String:
 func _build_session_tab(tabs: TabContainer) -> void:
 	var page := _settings_tab(tabs, "Benchmark")
 	page.add_child(_label("Benchmark", 19, INK))
+	_result_inspector = FGSpikeInspector.new()
+	page.add_child(_result_inspector)
+	_result_inspector.hide()
 	_note(page, "Record real frame intervals, even with HUD hidden. Starts after 3 seconds; exports JSON summary and per-frame CSV. No uploads.")
 	_session_duration = _appearance_choice(page, "Duration", ["30 s", "60 s", "120 s", "300 s"])
 	_session_duration.select(1)
@@ -1314,7 +1319,7 @@ func _build_session_tab(tabs: TabContainer) -> void:
 	_benchmark_graph.custom_minimum_size = Vector2(0, 140)
 	_benchmark_graph.fps_mode = true
 	page.add_child(_benchmark_graph)
-	_note(page, "Graph: worst frame per sample bucket; summary uses all frames.")
+	_benchmark_graph.hide()
 	_note(page, "Reports contain hardware names and performance counters. Review before sharing. Context counters are not proof of a bottleneck.")
 	_update_session_ui()
 
@@ -1322,7 +1327,10 @@ func _build_session_tab(tabs: TabContainer) -> void:
 func start_session(seconds: float = 60.0, threshold: float = 33.333, delay: float = 3.0) -> bool:
 	if not _available or _input_locked or _session.active or _session_arm_us > 0:
 		return false
-	_session.start(seconds, threshold, {"godot": str(Engine.get_version_info().get("string", "")), "os": OS.get_name(), "cpu": OS.get_processor_name(), "gpu": RenderingServer.get_video_adapter_name(), "renderer": RenderingServer.get_current_rendering_method(), "hud_visible_at_start": _panel.visible, "render_timing_enabled": _measure_render})
+	if is_instance_valid(_result_inspector):
+		_result_inspector.clear_result()
+		_result_inspector.hide()
+	_session.start(seconds, threshold, {"godot": str(Engine.get_version_info().get("string", "")), "os": OS.get_name(), "cpu": OS.get_processor_name(), "gpu": RenderingServer.get_video_adapter_name(), "renderer": RenderingServer.get_current_rendering_method(), "hud_visible_at_start": _panel.visible, "render_timing_enabled": _measure_render, "viewport_px": str(Vector2i(get_viewport().get_visible_rect().size)), "fps_cap": Engine.max_fps, "vsync": int(DisplayServer.window_get_vsync_mode())})
 	_session.active = false
 	_session_arm_us = Time.get_ticks_usec() + roundi(clampf(delay, 0.0, 10.0) * 1000000.0)
 	_session_last_us = 0
@@ -1342,6 +1350,11 @@ func stop_session(reason: String = "manual") -> Dictionary:
 	if not _session.active:
 		return {"ok": false, "error": "No active recording"}
 	var result := _session.finish(reason)
+	if is_instance_valid(_result_inspector):
+		# Build peaks once, after capture; never recompute on tab changes or HUD ticks.
+		var summary: Dictionary = result.report if result.has("report") else _session.summary(reason)
+		_result_inspector.set_result(_session.frames, summary)
+		_result_inspector.show()
 	_update_measurement()
 	_session_last_us = 0
 	_session_result = "Saved %d frames. Open reports folder." % _session.frames.size() if result.get("ok", false) else str(result.get("error", "Export failed"))
@@ -1384,7 +1397,12 @@ func _update_session_ui() -> void:
 	elif _session.active:
 		message = "REC  %.1f / %.0f s  |  %d spikes" % [_session.elapsed_ms / 1000.0, _session.duration, _session.spike_count]
 	_session_status.text = message
-	if is_instance_valid(_benchmark_graph) and _appearance.visible and _benchmark_graph.is_visible_in_tree() and _session.frames.size() > 0:
+	_benchmark_graph.visible = busy
+	_benchmark_summary.visible = busy
+	if busy and _session.frames.is_empty():
+		_benchmark_graph.set_samples(PackedFloat64Array())
+		_benchmark_summary.text = "Waiting for frames"
+	if busy and _appearance.visible and _benchmark_graph.is_visible_in_tree() and _session.frames.size() > 0:
 		_benchmark_graph.target_fps = _target_fps
 		_benchmark_graph.color_states = _status_colors
 		_benchmark_graph.set_samples(_session.preview())

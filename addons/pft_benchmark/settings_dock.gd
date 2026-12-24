@@ -32,7 +32,7 @@ func build(defaults: Dictionary) -> void:
 	title.add_theme_color_override("font_color", FGStyle.INK)
 	add_child(title)
 	var sub := Label.new()
-	sub.text = "Performance monitor  /  Free 0.9.11"
+	sub.text = "Performance monitor  /  Free 1.0.0-rc.2"
 	sub.add_theme_color_override("font_color", FGStyle.MUTED)
 	sub.add_theme_font_size_override("font_size", 11)
 	add_child(sub)
